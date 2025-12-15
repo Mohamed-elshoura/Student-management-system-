@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd">
+    <changeSet id="741258852147-1" author="mohamed">
+        <insert tableName="students">
+            <column name="id" value="20"/>
+            <column name="name" value=" Mohamed Elshoura"/>
+            <column name="age" value="23"/>
+            <column name="email" value="Mohamed@gmail.com"/>
+            <column name="phone" value="+201206711522"/>
+            <column name="gender" value="male"/>
+            <column name="registration_date" value="08-12-2025"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="students">
+            <where>email = 'Mohamed@gmail.com' </where>
+        </delete>
+        </rollback>
+
+</changeSet>
+
+    <changeSet id="125885212020-1" author="mo">
+        <insert tableName="addresses">
+            <column name="id" value="20"/>
+            <column name="continent" value="Africa"/>
+            <column name="country" value="Egypt"/>
+            <column name="governance" value="Cairo"/>
+            <column name="city" value="New Cairo"/>
+            <column name="street" value="Altseen"/>
+            <column name="building_number" value="100"/>
+            <column name="floor_number" value="1"/>
+            <column name="apartment_number" value="2"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="addresses">
+                <where>id = '20'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+
+
+</databaseChangeLog>

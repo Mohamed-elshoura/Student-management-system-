@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd">
+
+    <include file="changelogs/08-12-25-01-create_student_table.xml" relativeToChangelogFile="true"/>
+    <include file="changelogs/08-12-25-02-create_address_table.xml" relativeToChangelogFile="true"/>
+    <include file="changelogs/08-12-25-03-link_address_with_student.xml" relativeToChangelogFile="true"/>
+    <include file="changelogs/08-12-25-05-add_dummy_students.xml" relativeToChangelogFile="true"/>
+
+</databaseChangeLog>

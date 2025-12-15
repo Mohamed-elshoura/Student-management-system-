@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Management System</title>
+    <style>
+        * {
+          box-sizing: border-box;
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+          margin: 0;
+          padding: 0;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+          background-size: 400% 400%;
+          animation: gradientShift 15s ease infinite;
+          min-height: 100vh;
+        }
+
+        @keyframes gradientShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+
+        .page {
+          max-width: 1200px;
+          margin: 40px auto;
+          padding: 40px 30px;
+          background: rgba(255, 255, 255, 0.95);
+          border-radius: 16px;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+          backdrop-filter: blur(10px);
+        }
+
+        .page-header {
+          text-align: center;
+          margin-bottom: 30px;
+          padding-bottom: 20px;
+          border-bottom: 3px solid #1e5f55;
+        }
+
+        .page-header h1 {
+          margin: 0;
+          font-size: 32px;
+          color: #1e5f55;
+          font-weight: 700;
+          letter-spacing: 0.5px;
+        }
+
+        .toolbar {
+          display: flex;
+          justify-content: center;
+          gap: 12px;
+          flex-wrap: wrap;
+          margin-top: 20px;
+        }
+
+        .input,
+        .select {
+          padding: 10px 14px;
+          border-radius: 6px;
+          border: 2px solid #ddd;
+          background: white;
+          font-size: 14px;
+          transition: all 0.3s ease;
+          min-width: 180px;
+        }
+
+        .input:focus,
+        .select:focus {
+          outline: none;
+          border-color: #8fd3c9;
+          box-shadow: 0 0 8px rgba(143, 211, 201, 0.3);
+        }
+
+        .input::placeholder {
+          color: #999;
+        }
+
+        .students-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 20px;
+          font-size: 14px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+          border-radius: 8px;
+          overflow: hidden;
+        }
+
+        .students-table thead {
+          background: linear-gradient(135deg, #1e5f55 0%, #2a7f72 100%);
+          color: white;
+          font-weight: 600;
+        }
+
+        .students-table th,
+        .students-table td {
+          padding: 14px 12px;
+          text-align: left;
+          border-bottom: 1px solid #e5e5e5;
+        }
+
+        .students-table tbody tr {
+          transition: background 0.2s ease;
+        }
+
+        .students-table tbody tr:nth-child(even) {
+          background: #f8fbfa;
+        }
+
+        .students-table tbody tr:nth-child(odd) {
+          background: #ffffff;
+        }
+
+        .students-table tbody tr:hover {
+          background: #e8f5f4;
+        }
+
+        .pagination {
+          margin-top: 20px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 16px;
+        }
+
+        #pageInfo {
+          font-weight: 600;
+          color: #1e5f55;
+          padding: 0 16px;
+        }
+
+        .btn {
+          padding: 10px 16px;
+          border-radius: 6px;
+          border: none;
+          background: #f0f0f0;
+          color: #333;
+          cursor: pointer;
+          font-size: 14px;
+          font-weight: 500;
+          transition: all 0.3s ease;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .btn:hover {
+          background: #e0e0e0;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+          transform: translateY(0);
+        }
+
+        .btn.primary {
+          background: linear-gradient(135deg, #8fd3c9 0%, #667eea 100%);
+          color: white;
+          border: none;
+        }
+
+        .btn.primary:hover {
+          background: linear-gradient(135deg, #7ac4ba 0%, #5a6fcf 100%);
+          box-shadow: 0 6px 16px rgba(143, 211, 201, 0.4);
+        }
+
+        .btn.danger {
+          background: #ff6b6b;
+          color: white;
+        }
+
+        .btn.danger:hover {
+          background: #ff5252;
+          box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn.warning {
+          background: #4facfe;
+          color: white;
+        }
+
+        .btn.warning:hover {
+          background: #0084ff;
+          box-shadow: 0 6px 16px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn.info {
+          background: #4caf50;
+          color: white;
+        }
+
+        .btn.info:hover {
+          background: #45a049;
+          box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+        }
+
+        .actions {
+          display: flex;
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+
+        .modal {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.6);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 1000;
+          backdrop-filter: blur(4px);
+          padding: 20px;
+        }
+
+        .modal.hidden {
+          display: none;
+        }
+
+        .modal-content {
+          background: white;
+          padding: 0;
+          border-radius: 12px;
+          width: 100%;
+          max-width: 800px;
+          max-height: 90vh;
+          overflow-y: auto;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 24px;
+          border-bottom: 2px solid #f0f0f0;
+          background: linear-gradient(135deg, #1e5f55 0%, #2a7f72 100%);
+          color: white;
+        }
+
+        .modal-header h2 {
+          margin: 0;
+          font-size: 24px;
+          font-weight: 700;
+        }
+
+        .modal-close {
+          background: none;
+          border: none;
+          color: white;
+          font-size: 32px;
+          cursor: pointer;
+          width: 36px;
+          height: 36px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 4px;
+          transition: background 0.2s ease;
+        }
+
+        .modal-close:hover {
+          background: rgba(255, 255, 255, 0.2);
+        }
+
+        .form-sections {
+          padding: 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+        }
+
+        .form-section {
+          padding: 20px;
+          background: #f9faf8;
+          border-radius: 10px;
+          border: 1px solid #e0e0e0;
+          border-left: 5px solid #8fd3c9;
+        }
+
+        .form-section h3 {
+          margin: 0 0 16px 0;
+          color: #1e5f55;
+          font-size: 18px;
+          font-weight: 600;
+        }
+
+        .form-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 16px;
+        }
+
+        @media (max-width: 768px) {
+          .form-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        .form-group {
+          display: flex;
+          flex-direction: column;
+          font-size: 14px;
+        }
+
+        .form-group label {
+          margin-bottom: 6px;
+          font-weight: 600;
+          color: #333;
+        }
+
+        .required {
+          color: #ff6b6b;
+        }
+
+        .form-group input,
+        .form-group select {
+          padding: 10px 12px;
+          border-radius: 6px;
+          border: 2px solid #ddd;
+          background: white;
+          font-size: 14px;
+          transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+          outline: none;
+          border-color: #8fd3c9;
+          box-shadow: 0 0 8px rgba(143, 211, 201, 0.3);
+          background: #fafafa;
+        }
+
+        .form-group input::placeholder {
+          color: #999;
+        }
+
+        .input-hint {
+          font-size: 12px;
+          color: #888;
+          margin-top: 4px;
+          font-style: italic;
+        }
+
+        .error-messages {
+          background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+          border: 2px solid #ff6b6b;
+          color: #c62828;
+          padding: 16px;
+          border-radius: 8px;
+          margin: 16px 24px 0 24px;
+          font-size: 14px;
+          box-shadow: 0 2px 8px rgba(255, 107, 107, 0.2);
+        }
+
+        .error-messages.hidden {
+          display: none;
+        }
+
+        .error-messages ul {
+          margin: 0;
+          padding-left: 24px;
+        }
+
+        .error-messages li {
+          margin: 6px 0;
+          list-style: disc;
+        }
+
+        .modal-actions {
+          padding: 24px;
+          display: flex;
+          justify-content: flex-end;
+          gap: 12px;
+          border-top: 1px solid #e0e0e0;
+          background: #f9f9f9;
+        }
+
+        .modal-actions .btn {
+          padding: 12px 24px;
+          font-weight: 600;
+        }
+
+        .modal-content::-webkit-scrollbar {
+          width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+          background: #f1f1f1;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+          background: #8fd3c9;
+          border-radius: 4px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb:hover {
+          background: #7ac4ba;
+        }
+
+        /* شكل بسيط لوضع العرض */
+        .read-only input,
+        .read-only select {
+          background-color: #f3f3f3;
+          cursor: default;
+        }
+
+        @media (max-width: 768px) {
+          .page {
+            padding: 20px;
+            margin: 20px;
+          }
+
+          .page-header h1 {
+            font-size: 24px;
+          }
+
+          .toolbar {
+            flex-direction: column;
+          }
+
+          .input,
+          .select {
+            min-width: 100%;
+          }
+
+          .students-table {
+            font-size: 12px;
+          }
+
+          .students-table th,
+          .students-table td {
+            padding: 8px 6px;
+          }
+
+          .modal-content {
+            max-width: 95%;
+          }
+
+          .form-sections {
+            padding: 16px;
+          }
+
+          .modal-header {
+            padding: 16px;
+          }
+
+          .modal-header h2 {
+            font-size: 20px;
+          }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <h1>👨‍🎓 All Students</h1>
+        <div class="toolbar">
+            <button id="addStudentBtn" class="btn primary">➕ Add Student</button>
+            <select id="searchField" class="select">
+                <option value="name">Name</option>
+                <option value="country">Country</option>
+                <option value="email">Email</option>
+            </select>
+            <input id="searchInput" type="text" class="input" placeholder="Enter search value..." />
+            <button id="searchBtn" class="btn">🔍 Search</button>
+        </div>
+    </header>
+
+    <main>
+        <table class="students-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Country</th>
+                <th>Age</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Gender</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+        </table>
+
+        <div class="pagination">
+            <button class="btn" id="prevPageBtn">&lt; Back</button>
+            <span id="pageInfo">Page 1</span>
+            <button class="btn" id="nextPageBtn">Next &gt;</button>
+        </div>
+    </main>
+</div>
+
+<div id="studentModal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add Student</h2>
+            <button type="button" class="modal-close" id="closeBtn">&times;</button>
+        </div>
+
+        <div id="errorMessages" class="error-messages hidden"></div>
+
+        <form id="studentForm">
+            <input type="hidden" id="studentId" />
+
+            <div class="form-sections" id="formSections">
+                <div class="form-section">
+                    <h3>👤 Personal Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="firstName">First Name <span class="required">*</span></label>
+                            <input id="firstName" type="text" placeholder="e.g., Ahmed" required />
+                            <div class="input-hint">3-20 characters</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name <span class="required">*</span></label>
+                            <input id="lastName" type="text" placeholder="e.g., Hassan" required />
+                            <div class="input-hint">3-20 characters</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="age">Age <span class="required">*</span></label>
+                            <input id="age" type="number" placeholder="e.g., 20" required />
+                            <div class="input-hint">18-28 years old</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email <span class="required">*</span></label>
+                            <input id="email" type="email" placeholder="e.g., student@example.com" required />
+                            <div class="input-hint">Valid email format</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number <span class="required">*</span></label>
+                            <input id="phone" type="text" placeholder="+201012345678" required />
+                            <div class="input-hint">Egyptian format (+201...)</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Gender <span class="required">*</span></label>
+                            <select id="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="registrationDate">Registration Date <span class="required">*</span></label>
+                            <input id="registrationDate" type="date" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>📍 Address Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="continent">Continent <span class="required">*</span></label>
+                            <input id="continent" type="text" placeholder="e.g., Africa" required />
+                            <div class="input-hint">4-13 characters</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="country">Country <span class="required">*</span></label>
+                            <input id="country" type="text" placeholder="e.g., Egypt" required />
+                            <div class="input-hint">4-50 characters</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="governance">Governance <span class="required">*</span></label>
+                            <input id="governance" type="text" placeholder="e.g., Cairo" required />
+                            <div class="input-hint">4-50 characters</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="city">City <span class="required">*</span></label>
+                            <input id="city" type="text" placeholder="e.g., Giza" required />
+                            <div class="input-hint">4-50 characters</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="street">Street <span class="required">*</span></label>
+                            <input id="street" type="text" placeholder="e.g., Main Street" required />
+                            <div class="input-hint">4-100 characters</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="buildingNumber">Building No. <span class="required">*</span></label>
+                            <input id="buildingNumber" type="number" placeholder="e.g., 5" required />
+                            <div class="input-hint">1-1000</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="floorNumber">Floor No. <span class="required">*</span></label>
+                            <input id="floorNumber" type="number" placeholder="e.g., 2" required />
+                            <div class="input-hint">1-50</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="apartmentNumber">Apartment No. <span class="required">*</span></label>
+                            <input id="apartmentNumber" type="number" placeholder="e.g., 10" required />
+                            <div class="input-hint">1-500</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions" id="modalActions">
+                <button type="submit" class="btn primary" id="saveBtn">💾 Save</button>
+                <button type="button" class="btn danger" id="cancelBtn">✕ Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const BASE_URL = "http://localhost:8080/app/student";
+
+    const tableBody = document.getElementById("studentsTableBody");
+    const addStudentBtn = document.getElementById("addStudentBtn");
+    const searchField = document.getElementById("searchField");
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const pageInfo = document.getElementById("pageInfo");
+    const modal = document.getElementById("studentModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const form = document.getElementById("studentForm");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const closeBtn = document.getElementById("closeBtn");
+    const errorMessagesDiv = document.getElementById("errorMessages");
+    const formSections = document.getElementById("formSections");
+    const modalActions = document.getElementById("modalActions");
+
+    const studentIdInput = document.getElementById("studentId");
+    const firstNameInput = document.getElementById("firstName");
+    const lastNameInput = document.getElementById("lastName");
+    const ageInput = document.getElementById("age");
+    const emailInput = document.getElementById("email");
+    const phoneInput = document.getElementById("phone");
+    const genderInput = document.getElementById("gender");
+    const regDateInput = document.getElementById("registrationDate");
+    const continentInput = document.getElementById("continent");
+    const countryInput = document.getElementById("country");
+    const governanceInput = document.getElementById("governance");
+    const cityInput = document.getElementById("city");
+    const streetInput = document.getElementById("street");
+    const buildingNumberInput = document.getElementById("buildingNumber");
+    const floorNumberInput = document.getElementById("floorNumber");
+    const apartmentNumberInput = document.getElementById("apartmentNumber");
+
+    let studentsCache = [];
+    let currentPage = 1;
+    const pageSize = 10;
+
+    let currentMode = "add"; // add | edit | view
+
+    const validationRules = {
+      firstName: { required: true, minLength: 3, maxLength: 20, message: "First Name must be between 3 and 20 characters" },
+      lastName: { required: true, minLength: 3, maxLength: 20, message: "Last Name must be between 3 and 20 characters" },
+      age: { required: true, min: 18, max: 28, message: "Age must be between 18 and 28 years old" },
+      email: { required: true, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Email is not well formatted" },
+      phone: { required: true, pattern: /^\+201[0-2,5]\d{8}$/, message: "Phone must be Egyptian format (+201...)" },
+      gender: { required: true, pattern: /^(male|female)$/, message: "Gender must be male or female" },
+      registrationDate: { required: true, message: "Registration Date is required" },
+      continent: { required: true, minLength: 4, maxLength: 13, message: "Continent must be 4-13 characters" },
+      country: { required: true, minLength: 4, maxLength: 50, message: "Country must be 4-50 characters" },
+      governance: { required: true, minLength: 4, maxLength: 50, message: "Governance must be 4-50 characters" },
+      city: { required: true, minLength: 4, maxLength: 50, message: "City must be 4-50 characters" },
+      street: { required: true, minLength: 4, maxLength: 100, message: "Street must be 4-100 characters" },
+      buildingNumber: { required: true, min: 1, max: 1000, message: "Building number must be 1-1000" },
+      floorNumber: { required: true, min: 1, max: 50, message: "Floor number must be 1-50" },
+      apartmentNumber: { required: true, min: 1, max: 500, message: "Apartment number must be 1-500" }
+    };
+
+    function validateField(fieldName, value) {
+      const rule = validationRules[fieldName];
+      if (!rule) return null;
+      if (rule.required && !value) return fieldName + " is required";
+      if (rule.minLength && typeof value === "string" && value.length < rule.minLength) return rule.message;
+      if (rule.maxLength && typeof value === "string" && value.length > rule.maxLength) return rule.message;
+      if (rule.min !== undefined && Number(value) < rule.min) return rule.message;
+      if (rule.max !== undefined && Number(value) > rule.max) return rule.message;
+      if (rule.pattern && !rule.pattern.test(value)) return rule.message;
+      return null;
+    }
+
+    function validateForm() {
+      // في وضع view لا تتحقق
+      if (currentMode === "view") return null;
+      const errors = {};
+      const fields = ["firstName", "lastName", "age", "email", "phone", "gender", "registrationDate", "continent", "country", "governance", "city", "street", "buildingNumber", "floorNumber", "apartmentNumber"];
+      fields.forEach(field => {
+        const input = document.getElementById(field);
+        const err = validateField(field, input.value);
+        if (err) errors[field] = err;
+      });
+      return Object.keys(errors).length > 0 ? errors : null;
+    }
+
+    function showErrors(errors) {
+      if (!errors) {
+        errorMessagesDiv.classList.add("hidden");
+        return;
+      }
+      const errorList = Object.values(errors);
+      const html = `<ul>${errorList.map(msg => `<li>${msg}</li>`).join("")}</ul>`;
+      errorMessagesDiv.innerHTML = html;
+      errorMessagesDiv.classList.remove("hidden");
+    }
+
+    async function http(url, options = {}) {
+      const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...options });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || "Request failed: " + res.status);
+      }
+      if (res.status === 204) return null;
+      try { return await res.json(); } catch { return null; }
+    }
+
+    async function loadStudents() {
+      try {
+        const data = await http(`${BASE_URL}/findAll`);
+        studentsCache = Array.isArray(data) ? data : [];
+        currentPage = 1;
+        renderPage();
+      } catch (e) {
+        alert("Error loading students: " + e.message);
+      }
+    }
+
+    function renderPage() {
+      const start = (currentPage - 1) * pageSize;
+      const pageItems = studentsCache.slice(start, start + pageSize);
+      renderTable(pageItems);
+      const totalPages = Math.max(1, Math.ceil(studentsCache.length / pageSize));
+      pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+    }
+
+    function renderTable(students) {
+      tableBody.innerHTML = "";
+      students.forEach((s) => {
+        const addr = s.addressResponse || {};
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${s.id ?? ""}</td>
+          <td>${s.name ?? ""}</td>
+          <td>${addr.country ?? ""}</td>
+          <td>${s.age ?? ""}</td>
+          <td>${s.email ?? ""}</td>
+          <td>${s.phone ?? ""}</td>
+          <td>${s.gender ?? ""}</td>
+          <td class="actions">
+            <button class="btn warning" data-action="update" data-id="${s.id}">Update</button>
+            <button class="btn danger" data-action="delete" data-id="${s.id}">Delete</button>
+            <button class="btn info" data-action="view" data-id="${s.id}">View</button>
+          </td>`;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function setReadOnlyMode(isReadOnly) {
+      const inputs = form.querySelectorAll("input, select");
+      inputs.forEach(el => {
+        if (el.id === "studentId") return; // hidden
+        if (el.tagName.toLowerCase() === "select") {
+          el.disabled = isReadOnly;
+        } else {
+          el.readOnly = isReadOnly;
+        }
+      });
+      if (isReadOnly) {
+        formSections.classList.add("read-only");
+        modalActions.style.display = "none";
+      } else {
+        formSections.classList.remove("read-only");
+        modalActions.style.display = "flex";
+      }
+    }
+
+    function openModal(mode, student) {
+      currentMode = mode;
+      modal.classList.remove("hidden");
+      errorMessagesDiv.classList.add("hidden");
+
+      if (mode === "add") {
+        modalTitle.textContent = "Add Student";
+        form.reset();
+        studentIdInput.value = "";
+        setReadOnlyMode(false);
+      } else if (mode === "edit" && student) {
+        modalTitle.textContent = "Update Student";
+        fillForm(student);
+        setReadOnlyMode(false);
+      } else if (mode === "view" && student) {
+        modalTitle.textContent = "View Student";
+        fillForm(student);
+        setReadOnlyMode(true);
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      form.reset();
+      errorMessagesDiv.classList.add("hidden");
+      setReadOnlyMode(false);
+    }
+
+    function fillForm(s) {
+      studentIdInput.value = s.id ?? "";
+      const parts = (s.name || "").split(" ");
+      firstNameInput.value = parts[0] || "";
+      lastNameInput.value = parts.slice(1).join(" ") || "";
+      ageInput.value = s.age ?? "";
+      emailInput.value = s.email ?? "";
+      phoneInput.value = s.phone ?? "";
+      genderInput.value = s.gender ?? "";
+      regDateInput.value = s.registrationDate ?? "";
+      const addr = s.addressResponse || {};
+      continentInput.value = addr.continent ?? "";
+      countryInput.value = addr.country ?? "";
+      governanceInput.value = addr.governance ?? "";
+      cityInput.value = addr.city ?? "";
+      streetInput.value = addr.street ?? "";
+      buildingNumberInput.value = addr.buildingNumber ?? "";
+      floorNumberInput.value = addr.floorNumber ?? "";
+      apartmentNumberInput.value = addr.apartmentNumber ?? "";
+    }
+
+    addStudentBtn.addEventListener("click", () => openModal("add"));
+    cancelBtn.addEventListener("click", closeModal);
+    closeBtn.addEventListener("click", closeModal);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (currentMode === "view") {
+        // لا تحفظ في وضع العرض
+        return;
+      }
+      const formErrors = validateForm();
+      if (formErrors) {
+        showErrors(formErrors);
+        return;
+      }
+      const payload = {
+        firstName: firstNameInput.value.trim(),
+        lastName: lastNameInput.value.trim(),
+        age: Number(ageInput.value),
+        email: emailInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        gender: genderInput.value,
+        registrationDate: regDateInput.value,
+        addressRequest: {
+          continent: continentInput.value.trim(),
+          country: countryInput.value.trim(),
+          governance: governanceInput.value.trim(),
+          city: cityInput.value.trim(),
+          street: streetInput.value.trim(),
+          buildingNumber: Number(buildingNumberInput.value),
+          floorNumber: Number(floorNumberInput.value),
+          apartmentNumber: Number(apartmentNumberInput.value),
+        },
+      };
+      const id = studentIdInput.value;
+      try {
+        if (id) {
+          await http(`${BASE_URL}/update?id=${id}`, { method: "PUT", body: JSON.stringify(payload) });
+          alert("Student updated successfully!");
+        } else {
+          await http(`${BASE_URL}/save`, { method: "POST", body: JSON.stringify(payload) });
+          alert("Student created successfully!");
+        }
+        await loadStudents();
+        closeModal();
+      } catch (err) {
+        showErrors({ backend: err.message });
+      }
+    });
+
+    tableBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if (action === "update") {
+        try {
+          const s = await http(`${BASE_URL}/findById/${id}`);
+          openModal("edit", s);
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+      } else if (action === "delete") {
+        if (!confirm("Delete this student?")) return;
+        try {
+          await http(`${BASE_URL}/deleteById?id=${id}`, { method: "DELETE" });
+          alert("Student deleted!");
+          await loadStudents();
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+      } else if (action === "view") {
+        try {
+          const s = await http(`${BASE_URL}/findById/${id}`);
+          openModal("view", s);
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+      }
+    });
+
+    searchBtn.addEventListener("click", () => {
+      const field = searchField.value;
+      const query = searchInput.value.toLowerCase().trim();
+      if (!query) {
+        renderPage();
+        return;
+      }
+      const filtered = studentsCache.filter((s) => {
+        const addr = s.addressResponse || {};
+        if (field === "name") return (s.name || "").toLowerCase().includes(query);
+        if (field === "email") return (s.email || "").toLowerCase().includes(query);
+        if (field === "country") return (addr.country || "").toLowerCase().includes(query);
+        return false;
+      });
+      renderTable(filtered);
+      pageInfo.textContent = `Filtered: ${filtered.length} result(s)`;
+    });
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      if (currentPage > 1) { currentPage--; renderPage(); }
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      const totalPages = Math.max(1, Math.ceil(studentsCache.length / pageSize));
+      if (currentPage < totalPages) { currentPage++; renderPage(); }
+    });
+
+    window.addEventListener("DOMContentLoaded", loadStudents);
+</script>
+</body>
+</html>
